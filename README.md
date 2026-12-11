@@ -51,10 +51,14 @@ Config file settings take precedence over Control Panel settings.
 
 1. User visits your site root (`/`)
 2. Plugin reads the `Accept-Language` header from the browser
-3. Matches against your configured locale mappings
-4. Performs a 301 redirect to the corresponding URL
+3. Matches it against your configured locales, in the browser's order of preference. `en` matches `en-US` and the other way round. If nothing matches, it uses the default language.
+4. Performs a 302 redirect to the corresponding URL, keeping the query string (`/?utm_source=newsletter` goes to `/en/?utm_source=newsletter`)
 
 The plugin only triggers on GET and HEAD requests to the root path.
+
+The redirect is a 302 with `Vary: Accept-Language` and `Cache-Control: private, no-store`, because its target depends on each visitor's browser language. Browsers keep a 301 forever, and a cached redirect would send one visitor's language to the next.
+
+If your site strips trailing slashes (or adds them), write the URLs the way your server serves them, to save visitors an extra redirect.
 
 ## License
 
