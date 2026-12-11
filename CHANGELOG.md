@@ -5,7 +5,7 @@
 ### Changed
 - The redirect from the root is now a 302, not a 301. The target depends on the visitor's browser language, and browsers keep a 301 forever, so a visitor stayed on the first language they were sent to, even after changing their browser language.
 - The redirect now sends `Vary: Accept-Language` and `Cache-Control: private, no-store`, so no browser or shared cache sends one visitor's language to another.
-- The plugin now detects the browser language with Craft's own `Request::getPreferredLanguage()`. It no longer needs `koenster/php-language-detection`, which is abandoned and has had no release since 2016. Visitors are sent to the same URLs as before.
+- The plugin now detects the browser language with Craft's own `Request::getPreferredLanguage()`. It no longer needs `koenster/php-language-detection`, which is abandoned and has had no release since 2016. Most visitors are sent to the same URLs as before. One case changes: a browser that only sends a regional locale, such as `en-US`, now matches a configured `en`. Before, it fell back to the default language.
 - Release notes. Craft now shows what changed in each version on the Updates screen, before you update.
 
 ### Fixed
