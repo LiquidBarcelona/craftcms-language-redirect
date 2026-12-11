@@ -35,4 +35,4 @@
 ## 1.0.3 - 2022-11-24
 
 ### Added
-- First tagged release. Redirects visitors on the root URL to the URL for their browser language.
+- Redirects visitors on the root URL to the URL for their browser language.
