@@ -2,7 +2,7 @@
   "name": "liquidbcn/craftcms-language-redirect",
   "description": "Simple language redirector based on browser preferences",
   "type": "craft-plugin",
-  "keywords": ["craft", "cms", "craft-plugin", "rate limit"],
+  "keywords": ["craft", "cms", "craft-plugin", "language", "redirect", "localization"],
   "license": "proprietary",
   "authors": [
     {
@@ -17,8 +17,8 @@
     "docs": "https://github.com/LiquidBarcelona/craftcms-language-redirect/blob/master/README.md"
   },
   "require": {
-    "craftcms/cms": "^5",
-    "koenster/php-language-detection": "^1.0"
+    "php": "^8.2",
+    "craftcms/cms": "^5.0"
   },
   "autoload": {
     "psr-4": {
@@ -28,7 +28,8 @@
   "extra": {
     "name": "Simple Language Redirector",
     "handle": "language-redirect",
-    "class": "liquidbcn\\languageredirect\\LanguageRedirector"
+    "class": "liquidbcn\\languageredirect\\LanguageRedirector",
+    "changelogUrl": "https://raw.githubusercontent.com/LiquidBarcelona/craftcms-language-redirect/master/CHANGELOG.md"
   },
   "config": {
     "allow-plugins": {
