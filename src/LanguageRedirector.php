@@ -45,7 +45,7 @@ class LanguageRedirector extends Plugin
             return;
         }
 
-        $language = $settings->rememberChoice ? $this->chosenLanguage($urls) : null;
+        $language = $this->chosenLanguage($urls);
 
         if ($language === null) {
             // Yii walks the Accept-Language preferences in order of quality and
@@ -72,13 +72,13 @@ class LanguageRedirector extends Plugin
             $target .= (str_contains($target, '?') ? '&' : '?') . $query;
         }
 
-        // 302, not 301: the target depends on Accept-Language. Browsers keep a
+        // 302, not 301: the target depends on each visitor. Browsers keep a
         // 301 indefinitely, which pins a visitor to the first language they
         // were sent to, and a shared cache would hand that language to others.
         $response = Craft::$app->getResponse();
         $response->redirect($target, 302);
         $response->getHeaders()
-            ->add('Vary', $settings->rememberChoice ? 'Accept-Language, Cookie' : 'Accept-Language')
+            ->add('Vary', 'Accept-Language, Cookie')
             ->set('Cache-Control', 'private, no-store');
         $response->send();
         Craft::$app->end();

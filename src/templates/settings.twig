@@ -33,10 +33,4 @@
     minRows: 1,
 }) }}
 
-{{ forms.lightswitchField({
-    label: 'Remember the chosen language'|t('language-redirect'),
-    instructions: 'Use the language the visitor picked in your language switcher before their browser language. Your switcher has to save it in the `site_language` cookie: see the README.'|t('language-redirect'),
-    id: 'rememberChoice',
-    name: 'rememberChoice',
-    on: settings.rememberChoice,
-}) }}
+<p class="light">{{ 'To remember the language a visitor picks in your language switcher, the switcher has to save it in a cookie. The README explains how.'|t('language-redirect') }}</p>
