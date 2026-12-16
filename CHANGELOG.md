@@ -1,5 +1,11 @@
 # Release Notes for Simple Language Redirector
 
+## 2.2.0 - Unreleased
+
+### Added
+- The redirect can remember the language a visitor picks in the site's language switcher, and use it before their browser language. The choice goes in a `site_language` cookie. Turn on "Add the script to the site" in the settings and the plugin saves it, or leave it off and save it from your own JavaScript. Add the cookie to your cookie policy. Without that cookie, visitors are sent to the same URLs as before.
+- The settings page explains how to set this up, and warns about the settings that `config/language-redirect.php` overrides.
+
 ## 2.1.0 - 2026-12-11
 
 ### Changed

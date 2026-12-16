@@ -1,17 +1,24 @@
 {% import '_includes/forms.twig' as forms %}
 
+{% macro configWarning(name, overrides) -%}
+    {{ name in overrides ? 'This is being overridden by `config/language-redirect.php`.'|t('language-redirect') }}
+{%- endmacro %}
+
 {{ forms.textField({
     label: 'Default Language'|t('language-redirect'),
     instructions: 'The fallback locale code if the browser language is not in the URL list (e.g., en-GB, es-ES)'|t('language-redirect'),
+    warning: _self.configWarning('defaultLanguage', overrides),
     id: 'defaultLanguage',
     name: 'defaultLanguage',
     value: settings.defaultLanguage,
+    errors: settings.getErrors('defaultLanguage'),
     required: true,
 }) }}
 
 {{ forms.editableTableField({
     label: 'Language URLs'|t('language-redirect'),
     instructions: 'Map browser locale codes to your site URLs. Users visiting the root path will be redirected based on their browser language.'|t('language-redirect'),
+    warning: _self.configWarning('urls', overrides),
     id: 'urls',
     name: 'urls',
     cols: {
@@ -32,3 +39,40 @@
     allowReorder: true,
     minRows: 1,
 }) }}
+
+<hr>
+
+<h2>{{ 'Remember the chosen language'|t('language-redirect') }}</h2>
+
+<div class="readable">
+    <p>{{ 'When a visitor picks a language in your language switcher, the choice can be saved in a cookie. The next time they open the root, they go to that language instead of their browser language.'|t('language-redirect') }}</p>
+    <ol>
+        <li>{{ 'Turn on the script below, or save the cookie from your own JavaScript (see the README). The cookie is always read, whoever writes it.'|t('language-redirect') }}</li>
+        <li>{{ 'Check that each link in the switcher has an `hreflang` attribute with a locale from the list above, such as `<a href="/es/" hreflang="es">`.'|t('language-redirect')|md(inlineOnly=true, encode=true) }}</li>
+        <li>{{ 'Add the cookie to your cookie policy: `{name}`, first party, 6 months, remembers the language the visitor chose. If the site has a consent manager, classify it there too.'|t('language-redirect', { name: cookieName })|md(inlineOnly=true) }}</li>
+    </ol>
+</div>
+
+{{ forms.lightswitchField({
+    label: 'Add the script to the site'|t('language-redirect'),
+    instructions: 'Adds a small script to the public pages that saves the cookie when a visitor clicks the switcher. Leave it off to do it from your own JavaScript.'|t('language-redirect'),
+    warning: _self.configWarning('addSwitcherScript', overrides),
+    id: 'addSwitcherScript',
+    name: 'addSwitcherScript',
+    on: settings.addSwitcherScript,
+    toggle: 'switcherSelector-container',
+}) }}
+
+<div id="switcherSelector-container"{% if not settings.addSwitcherScript %} class="hidden"{% endif %}>
+    {{ forms.textField({
+        label: 'Switcher links'|t('language-redirect'),
+        instructions: 'CSS selector of the links in your language switcher.'|t('language-redirect'),
+        warning: _self.configWarning('switcherSelector', overrides),
+        id: 'switcherSelector',
+        name: 'switcherSelector',
+        class: 'code',
+        value: settings.switcherSelector,
+        errors: settings.getErrors('switcherSelector'),
+        required: true,
+    }) }}
+</div>
