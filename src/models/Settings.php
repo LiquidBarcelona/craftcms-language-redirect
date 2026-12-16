@@ -10,11 +10,15 @@ class Settings extends Model
     public string $defaultLanguage = 'en-GB';
     public ?array $urls = null;
 
+    /** Whether the language in the "site_language" cookie wins over the browser's */
+    public bool $rememberChoice = false;
+
     public function rules(): array
     {
         return [
             ['defaultLanguage', 'required'],
             ['defaultLanguage', 'string'],
+            ['rememberChoice', 'boolean'],
             ['urls', 'safe'],
         ];
     }

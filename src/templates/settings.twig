@@ -32,3 +32,11 @@
     allowReorder: true,
     minRows: 1,
 }) }}
+
+{{ forms.lightswitchField({
+    label: 'Remember the chosen language'|t('language-redirect'),
+    instructions: 'Use the language the visitor picked in your language switcher before their browser language. Your switcher has to save it in the `site_language` cookie: see the README.'|t('language-redirect'),
+    id: 'rememberChoice',
+    name: 'rememberChoice',
+    on: settings.rememberChoice,
+}) }}

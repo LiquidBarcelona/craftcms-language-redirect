@@ -1,5 +1,10 @@
 # Release Notes for Simple Language Redirector
 
+## 2.2.0 - Unreleased
+
+### Added
+- The redirect can remember the language a visitor picks in the site's language switcher, and use it before their browser language. It is off by default, so nothing changes when you update. To use it, turn on the new "Remember the chosen language" setting (`rememberChoice` in the config file), make your switcher save the `site_language` cookie and add that cookie to your cookie policy. The README explains each step.
+
 ## 2.1.0 - 2026-12-11
 
 ### Changed

@@ -9,6 +9,7 @@ use liquidbcn\languageredirect\models\Settings;
 class LanguageRedirector extends Plugin
 {
     private const NO_MATCH = '__no-match__';
+    private const COOKIE_NAME = 'site_language';
 
     public bool $hasCpSettings = true;
 
@@ -44,14 +45,18 @@ class LanguageRedirector extends Plugin
             return;
         }
 
-        // Yii walks the Accept-Language preferences in order of quality and
-        // matches each against the configured locales, "en" and "en-US" both
-        // ways. When nothing matches it returns the first locale it was given,
-        // so a value that never matches goes first to tell that case apart.
-        $language = $request->getPreferredLanguage(array_merge([self::NO_MATCH], array_keys($urls)));
+        $language = $settings->rememberChoice ? $this->chosenLanguage($urls) : null;
 
-        if ($language === self::NO_MATCH) {
-            $language = $settings->defaultLanguage;
+        if ($language === null) {
+            // Yii walks the Accept-Language preferences in order of quality and
+            // matches each against the configured locales, "en" and "en-US" both
+            // ways. When nothing matches it returns the first locale it was given,
+            // so a value that never matches goes first to tell that case apart.
+            $language = $request->getPreferredLanguage(array_merge([self::NO_MATCH], array_keys($urls)));
+
+            if ($language === self::NO_MATCH) {
+                $language = $settings->defaultLanguage;
+            }
         }
 
         if (!isset($urls[$language])) {
@@ -73,10 +78,23 @@ class LanguageRedirector extends Plugin
         $response = Craft::$app->getResponse();
         $response->redirect($target, 302);
         $response->getHeaders()
-            ->add('Vary', 'Accept-Language')
+            ->add('Vary', $settings->rememberChoice ? 'Accept-Language, Cookie' : 'Accept-Language')
             ->set('Cache-Control', 'private, no-store');
         $response->send();
         Craft::$app->end();
+    }
+
+    /**
+     * Language the visitor picked in the site's own language switcher, which
+     * writes the cookie. The plugin only reads it: a cookie set without the
+     * visitor choosing anything would need their consent.
+     */
+    private function chosenLanguage(array $urls): ?string
+    {
+        // Not $request->getCookies(): Yii drops cookies it did not sign itself
+        $language = $_COOKIE[self::COOKIE_NAME] ?? null;
+
+        return is_string($language) && isset($urls[$language]) ? $language : null;
     }
 
     protected function createSettingsModel(): ?Model
