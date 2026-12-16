@@ -51,9 +51,18 @@ Config file settings take precedence over Control Panel settings.
 
 By default the redirect only looks at the browser language. A visitor with a Spanish browser who switches to Catalan goes back to Spanish the next time they open the root.
 
-If the visitor has a `site_language` cookie, the plugin uses that language before the browser's. The plugin only reads the cookie. Your language switcher has to write it:
+To avoid that, the choice can be saved in a `site_language` cookie. When the cookie is there, the plugin uses its language before the browser's.
 
-1. Save the choice in the `site_language` cookie when the visitor clicks your language switcher. Adapt the selector to your markup:
+1. Save the cookie when the visitor clicks your language switcher. Choose one:
+
+   **With the plugin.** Turn on **Add the script to the site** in the plugin settings. If your switcher is not made of `a[hreflang]` links, change **Switcher links** too. In the config file:
+
+   ```php
+   'addSwitcherScript' => true,
+   'switcherSelector' => '.language-switcher a', // 'a[hreflang]' by default
+   ```
+
+   **With your own JavaScript.** Leave the script off. The plugin adds nothing to your pages, and still reads the cookie. Use this if your switcher is a `<select>`, or if your Content Security Policy blocks inline scripts:
 
    ```js
    document.querySelectorAll('.language-switcher a[hreflang]').forEach(link => {
@@ -64,11 +73,11 @@ If the visitor has a `site_language` cookie, the plugin uses that language befor
    });
    ```
 
-   The links need an `hreflang` attribute (`<a href="/es/" hreflang="es">`), and its value must be one of the locales in your URL list. The plugin ignores any other value and uses the browser language.
+   Both need an `hreflang` attribute on the links (`<a href="/es/" hreflang="es">`), and its value must be one of the locales in your URL list. Any other value is ignored.
 
 2. Add the cookie to your cookie policy: `site_language`, first party, 6 months, remembers the language the visitor chose. If the site uses a consent manager (Cookiebot, Complianz…), classify it there too.
 
-Write the cookie only when the visitor clicks the switcher, not when a page loads. A cookie that stores an explicit choice is generally exempt from consent in the EU. One that stores a detected language may not be. Check it with whoever handles privacy for the site.
+The cookie is written only when the visitor clicks the switcher, not when a page loads. Keep it that way in your own code: a cookie that stores an explicit choice is generally exempt from consent in the EU, and one that stores a detected language may not be. Check it with whoever handles privacy for the site.
 
 The cookie belongs to one domain, so this does not work when each language has its own domain.
 

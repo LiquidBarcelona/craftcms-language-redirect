@@ -4,12 +4,17 @@ namespace liquidbcn\languageredirect;
 use Craft;
 use craft\base\Model;
 use craft\base\Plugin;
+use craft\events\TemplateEvent;
+use craft\helpers\Json;
+use craft\web\View;
 use liquidbcn\languageredirect\models\Settings;
+use yii\base\Event;
 
 class LanguageRedirector extends Plugin
 {
     private const NO_MATCH = '__no-match__';
     private const COOKIE_NAME = 'site_language';
+    private const COOKIE_DURATION = 60 * 60 * 24 * 182; // 6 months
 
     public bool $hasCpSettings = true;
 
@@ -19,6 +24,7 @@ class LanguageRedirector extends Plugin
 
         if (!Craft::$app->getRequest()->getIsConsoleRequest()) {
             $this->redirect();
+            $this->registerSwitcherScript();
         }
     }
 
@@ -85,9 +91,9 @@ class LanguageRedirector extends Plugin
     }
 
     /**
-     * Language the visitor picked in the site's own language switcher, which
-     * writes the cookie. The plugin only reads it: a cookie set without the
-     * visitor choosing anything would need their consent.
+     * Language the visitor picked in the language switcher. The cookie is read
+     * even when the plugin does not add its script, so a site can write it from
+     * its own JavaScript.
      */
     private function chosenLanguage(array $urls): ?string
     {
@@ -95,6 +101,42 @@ class LanguageRedirector extends Plugin
         $language = $_COOKIE[self::COOKIE_NAME] ?? null;
 
         return is_string($language) && isset($urls[$language]) ? $language : null;
+    }
+
+    /**
+     * Saves the language in the cookie when the visitor clicks the switcher.
+     * Only on a click: a cookie set without the visitor choosing anything
+     * would need their consent.
+     */
+    private function registerSwitcherScript(): void
+    {
+        $settings = $this->getSettings();
+
+        if (!$settings->addSwitcherScript || !Craft::$app->getRequest()->getIsSiteRequest()) {
+            return;
+        }
+
+        $selector = Json::htmlEncode($settings->switcherSelector);
+        $locales = Json::htmlEncode(array_map('strval', array_keys($settings->getUrlsAsAssociativeArray())));
+        $name = self::COOKIE_NAME;
+        $duration = self::COOKIE_DURATION;
+
+        // Capture phase, so a switcher that stops the click does not hide it
+        $js = <<<JS
+document.addEventListener('click', (event) => {
+    const link = event.target.closest($selector);
+    const locale = link && link.getAttribute('hreflang');
+    if ($locales.includes(locale)) {
+        document.cookie = '$name=' + locale + '; max-age=$duration; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+}, true);
+JS;
+
+        Event::on(View::class, View::EVENT_BEFORE_RENDER_PAGE_TEMPLATE, function(TemplateEvent $event) use ($js) {
+            if ($event->templateMode === View::TEMPLATE_MODE_SITE) {
+                $event->sender->registerJs($js, View::POS_END);
+            }
+        });
     }
 
     protected function createSettingsModel(): ?Model
@@ -106,7 +148,11 @@ class LanguageRedirector extends Plugin
     {
         return Craft::$app->getView()->renderTemplate(
             'language-redirect/settings',
-            ['settings' => $this->getSettings()]
+            [
+                'settings' => $this->getSettings(),
+                'overrides' => array_keys((array)Craft::$app->getConfig()->getConfigFromFile($this->handle)),
+                'cookieName' => self::COOKIE_NAME,
+            ]
         );
     }
 }

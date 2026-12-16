@@ -10,12 +10,21 @@ class Settings extends Model
     public string $defaultLanguage = 'en-GB';
     public ?array $urls = null;
 
+    /** Whether the plugin adds the script that saves the language picked in the switcher */
+    public bool $addSwitcherScript = false;
+
+    /** CSS selector of the switcher links. Each one needs an hreflang attribute */
+    public string $switcherSelector = 'a[hreflang]';
+
     public function rules(): array
     {
         return [
             ['defaultLanguage', 'required'],
             ['defaultLanguage', 'string'],
             ['urls', 'safe'],
+            ['addSwitcherScript', 'boolean'],
+            ['switcherSelector', 'required', 'when' => fn(self $model) => $model->addSwitcherScript],
+            ['switcherSelector', 'string'],
         ];
     }
 
